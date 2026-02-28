@@ -1,0 +1,2 @@
+/* This test file is kept as a placeholder.
+   The original tests were commented out in the JS version. */

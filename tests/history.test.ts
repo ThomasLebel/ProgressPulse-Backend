@@ -1,5 +1,5 @@
-const request = require("supertest");
-const app = require("../app");
+import request from "supertest";
+import app from "../src/app";
 
 let workoutID = "";
 
@@ -35,7 +35,7 @@ it("POST /histories/addWorkout", async () => {
 
 it("GET /histories/:userToken", async () => {
   const res = await request(app).get(
-    "/histories/zP0--hxlrJ6fRDZETiAF30Cwlaa9m57f"
+    "/histories/zP0--hxlrJ6fRDZETiAF30Cwlaa9m57f",
   );
 
   expect(res.statusCode).toBe(200);
@@ -51,7 +51,7 @@ it("GET /histories/:userToken", async () => {
         workoutName: expect.any(String),
         workoutID: expect.any(String),
       }),
-    ])
+    ]),
   );
 });
 

@@ -1,0 +1,13 @@
+import { Schema, model, Document } from 'mongoose';
+import { IExercise } from '../types';
+
+export interface IExerciseDocument extends IExercise, Document {}
+
+const exerciseSchema = new Schema<IExerciseDocument>({
+  name: String,
+  muscleGroupe: String,
+  description: String,
+  image: String,
+});
+
+export const Exercise = model<IExerciseDocument>('exercices', exerciseSchema);
