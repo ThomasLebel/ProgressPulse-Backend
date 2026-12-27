@@ -1,6 +1,6 @@
 import express, { Request, Response } from 'express';
 import { asyncHandler } from '../middlewares/errors';
-import { ownedBy, requireUser, requireUserIfReady } from '../middlewares/requireUser';
+import { ownedBy, requireUser } from '../middlewares/requireUser';
 import { User } from '../models/user';
 import { UserWorkout } from '../models/userWorkout';
 import { History } from '../models/history';
@@ -75,7 +75,7 @@ router.get(
 
 router.delete(
   '/deleteWorkout/:workoutID',
-  requireUserIfReady,
+  requireUser,
   asyncHandler(async (req: Request, res: Response) => {
     const data = await UserWorkout.deleteOne({
       _id: req.params.workoutID,
@@ -87,7 +87,7 @@ router.delete(
 
 router.delete(
   '/deleteExercise',
-  requireUserIfReady,
+  requireUser,
   asyncHandler(async (req: Request, res: Response) => {
     const { workoutID, exerciseID } = req.body as { workoutID: string; exerciseID: string };
 
@@ -111,7 +111,7 @@ router.delete(
 
 router.post(
   '/addExercise',
-  requireUserIfReady,
+  requireUser,
   asyncHandler(async (req: Request, res: Response) => {
     const { workoutID, exerciseToAdd } = req.body as {
       workoutID: string;
@@ -141,7 +141,7 @@ router.post(
 
 router.put(
   '/updateSets',
-  requireUserIfReady,
+  requireUser,
   asyncHandler(async (req: Request, res: Response) => {
     const { workoutID, exerciseID, customSets, rest } = req.body as {
       workoutID: string;

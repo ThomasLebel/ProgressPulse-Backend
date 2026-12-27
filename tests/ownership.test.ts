@@ -1,5 +1,4 @@
 import request from 'supertest';
-import { TOKEN_OPTIONAL } from '../src/middlewares/requireUser';
 import app from '../src/app';
 import { Exercise } from '../src/models/exercise';
 import { History } from '../src/models/history';
@@ -33,7 +32,6 @@ const ROUTES: [Method, string, object][] = [
   ['put', UPDATE_NAME, { workoutID: WORKOUT, newWorkoutName: 'Bas', newIcon: 'fire' }],
   ['delete', `/histories/${HISTORY}`, {}],
 ];
-const WITHOUT_TOKEN = ROUTES.filter(([, url]) => url !== UPDATE_NAME);
 
 const send = (method: Method, url: string, body: object, authorization?: string) => {
   const req = request(app)[method](url);
@@ -74,36 +72,31 @@ beforeEach(async () => {
     workoutName: 'Jambes',
   });
 });
-afterEach(() => app.disable(TOKEN_OPTIONAL));
 
-describe.each([false, true])('token facultatif : %s', (isOptional) => {
-  beforeEach(() => app.set(TOKEN_OPTIONAL, isOptional));
+it.each(ROUTES)('%s %s : propriétaire accepté', async (method, url, body) => {
+  const before = await snapshot();
+  const res = await send(method, url, body, `Bearer ${OWNER}`);
+  expect(res.status).toBe(200);
+  expect(res.body.result).toBe(true);
+  expect(await snapshot()).not.toBe(before);
+});
 
-  it.each(ROUTES)('%s %s : propriétaire accepté', async (method, url, body) => {
-    const before = await snapshot();
-    const res = await send(method, url, body, `Bearer ${OWNER}`);
-    expect(res.status).toBe(200);
-    expect(res.body.result).toBe(true);
-    expect(await snapshot()).not.toBe(before);
-  });
+it.each(ROUTES)('%s %s : autre utilisateur refusé', async (method, url, body) => {
+  const before = await snapshot();
+  const res = await send(method, url, body, `Bearer ${OTHER}`);
+  // Même réponse que pour un document inexistant.
+  expect(res.body.deleted ?? res.body.deletedCount ?? res.body.result).toBeFalsy();
+  expect(await snapshot()).toBe(before);
+});
 
-  it.each(ROUTES)('%s %s : autre utilisateur refusé', async (method, url, body) => {
-    const before = await snapshot();
-    const res = await send(method, url, body, `Bearer ${OTHER}`);
-    // Même réponse que pour un document inexistant.
-    expect(res.body.deleted ?? res.body.deletedCount ?? res.body.result).toBeFalsy();
-    expect(await snapshot()).toBe(before);
-  });
-
-  it.each(ROUTES)('%s %s : token invalide refusé', async (method, url, body) => {
-    const before = await snapshot();
-    for (const authorization of ['Bearer inconnu', 'Bearer ', '', OWNER]) {
-      const res = await send(method, url, body, authorization);
-      expect(res.status).toBe(401);
-      expect(res.body).toEqual({ result: false, error: 'Connexion requise' });
-    }
-    expect(await snapshot()).toBe(before);
-  });
+it.each(ROUTES)('%s %s : token invalide refusé', async (method, url, body) => {
+  const before = await snapshot();
+  for (const authorization of ['Bearer inconnu', 'Bearer ', '', OWNER]) {
+    const res = await send(method, url, body, authorization);
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ result: false, error: 'Connexion requise' });
+  }
+  expect(await snapshot()).toBe(before);
 });
 
 it.each(ROUTES)('%s %s : absence de token refusée', async (method, url, body) => {
@@ -113,20 +106,10 @@ it.each(ROUTES)('%s %s : absence de token refusée', async (method, url, body) =
   expect(await snapshot()).toBe(before);
 });
 
-describe('transition avec l’ancienne app', () => {
-  beforeEach(() => app.enable(TOKEN_OPTIONAL));
-
-  it.each(WITHOUT_TOKEN)('%s %s : encore acceptée sans token', async (method, url, body) => {
-    const before = await snapshot();
-    expect((await send(method, url, body)).body.result).toBe(true);
-    expect(await snapshot()).not.toBe(before);
-  });
-
-  it('updateName garde le token du corps, déjà envoyé par l’ancienne app', async () => {
-    const [, url, body] = ROUTES.find(([, path]) => path === UPDATE_NAME)!;
-    expect((await send('put', url, body)).status).toBe(401);
-    expect((await send('put', url, { ...body, token: OTHER })).body.result).toBe(false);
-    expect((await send('put', url, { ...body, token: OWNER })).body.result).toBe(true);
-    expect(await History.findById(HISTORY).lean()).toMatchObject({ workoutName: 'Bas' });
-  });
+it('updateName accepte aussi le token dans le corps', async () => {
+  const [, url, body] = ROUTES.find(([, path]) => path === UPDATE_NAME)!;
+  expect((await send('put', url, body)).status).toBe(401);
+  expect((await send('put', url, { ...body, token: OTHER })).body.result).toBe(false);
+  expect((await send('put', url, { ...body, token: OWNER })).body.result).toBe(true);
+  expect(await History.findById(HISTORY).lean()).toMatchObject({ workoutName: 'Bas' });
 });

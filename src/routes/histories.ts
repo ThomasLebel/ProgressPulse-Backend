@@ -1,6 +1,6 @@
 import express, { Request, Response } from 'express';
 import { asyncHandler } from '../middlewares/errors';
-import { ownedBy, requireUserIfReady } from '../middlewares/requireUser';
+import { ownedBy, requireUser } from '../middlewares/requireUser';
 import { User } from '../models/user';
 import { History } from '../models/history';
 import { UserWorkout } from '../models/userWorkout';
@@ -72,7 +72,7 @@ router.get(
 
 router.delete(
   '/:historyID',
-  requireUserIfReady,
+  requireUser,
   asyncHandler(async (req: Request, res: Response) => {
     const data = await History.deleteOne({
       _id: req.params.historyID,
