@@ -54,6 +54,11 @@ const ROUTES: Route[] = [
   ['delete', `/usersWorkouts/deleteWorkout/${ID}`],
   ['delete', '/usersWorkouts/deleteExercise', { workoutID: ID, exerciseID: ID }],
   ['post', '/usersWorkouts/addExercise', { workoutID: ID, exerciseToAdd: { exercise: ID } }],
+  [
+    'put',
+    '/usersWorkouts/replaceExercise',
+    { workoutID: ID, exerciseID: ID, exerciseToAdd: { exercise: ID } },
+  ],
   ['put', '/usersWorkouts/updateSets', { workoutID: ID, exerciseID: ID, customSets: [], rest: 1 }],
   [
     'put',

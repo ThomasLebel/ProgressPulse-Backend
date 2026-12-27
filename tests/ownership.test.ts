@@ -29,6 +29,15 @@ const ROUTES: [Method, string, object][] = [
     '/usersWorkouts/updateSets',
     { workoutID: WORKOUT, exerciseID: SQUAT, customSets: [], rest: 10 },
   ],
+  [
+    'put',
+    '/usersWorkouts/replaceExercise',
+    {
+      workoutID: WORKOUT,
+      exerciseID: SQUAT,
+      exerciseToAdd: { exercise: LUNGE, rest: 60, customSets: [{ weight: 10, reps: 8 }] },
+    },
+  ],
   ['put', UPDATE_NAME, { workoutID: WORKOUT, newWorkoutName: 'Bas', newIcon: 'fire' }],
   ['delete', `/histories/${HISTORY}`, {}],
 ];

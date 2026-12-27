@@ -1,6 +1,7 @@
 import express, { Request, Response } from 'express';
 import { asyncHandler } from '../middlewares/errors';
 import { ownedBy, requireUser } from '../middlewares/requireUser';
+import { Exercise } from '../models/exercise';
 import { User } from '../models/user';
 import { UserWorkout } from '../models/userWorkout';
 import { History } from '../models/history';
@@ -135,6 +136,55 @@ router.post(
       res.json({ result: false, error: 'Workout not found' });
       return;
     }
+    res.json({ result: true, updatedWorkout });
+  }),
+);
+
+router.put(
+  '/replaceExercise',
+  requireUser,
+  asyncHandler(async (req: Request, res: Response) => {
+    const { workoutID, exerciseID, exerciseToAdd } = req.body as {
+      workoutID?: string;
+      exerciseID?: string;
+      exerciseToAdd?: IUserWorkoutExercise;
+    };
+    const newID = exerciseToAdd?.exercise;
+    // L'app lit toujours la première série : une liste vide la ferait planter.
+    const hasSets = Array.isArray(exerciseToAdd?.customSets) && exerciseToAdd.customSets.length > 0;
+    if (!workoutID || !exerciseID || !newID || !hasSets) {
+      res.status(400).json({ result: false, error: 'Missing or empty fields' });
+      return;
+    }
+    if (!(await Exercise.exists({ _id: newID }))) {
+      res.status(404).json({ result: false, error: 'Exercice non trouvé' });
+      return;
+    }
+
+    const ownedWorkout = { _id: workoutID, ...ownedBy(res, 'user_id') };
+    // Remplacement sur place, en une seule opération : la position est gardée et un nouvel
+    // essai ne change rien. $inc protège des sauvegardes faites sur une ancienne version.
+    await UserWorkout.updateOne(
+      { ...ownedWorkout, 'exercises.exercise': { $eq: exerciseID, $ne: newID } },
+      { $set: { 'exercises.$[replaced]': exerciseToAdd }, $inc: { __v: 1 } },
+      { arrayFilters: [{ 'replaced.exercise': exerciseID }] },
+    );
+
+    const updatedWorkout = await UserWorkout.findOne(ownedWorkout).select('-user_id');
+    if (!updatedWorkout) {
+      res.status(404).json({ result: false, error: 'Séance non trouvée' });
+      return;
+    }
+    const ids = updatedWorkout.exercises.map(({ exercise }) => exercise.toString());
+    if (!ids.includes(newID.toString())) {
+      res.status(404).json({ result: false, error: 'Exercice non trouvé' });
+      return;
+    }
+    if (ids.includes(exerciseID)) {
+      res.status(409).json({ result: false, error: 'Exercice déjà présent' });
+      return;
+    }
+    await updatedWorkout.populate('exercises.exercise');
     res.json({ result: true, updatedWorkout });
   }),
 );
