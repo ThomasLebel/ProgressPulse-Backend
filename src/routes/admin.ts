@@ -41,7 +41,7 @@ router.put(
     );
 
     const exercise = OBJECT_ID.test(id)
-      ? await Exercise.findByIdAndUpdate(id, { $set: toSet, $unset: toUnset }, { new: true })
+      ? await Exercise.findByIdAndUpdate(id, { $set: toSet, $unset: toUnset }, { returnDocument: 'after' })
       : null;
     if (!exercise) {
       res.status(404).json({ result: false, error: 'Exercice introuvable' });

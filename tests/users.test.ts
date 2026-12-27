@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import bcrypt from "bcrypt";
 import request from "supertest";
 import app from "../src/app";
@@ -72,8 +71,8 @@ it("PUT /users/changeSound", async () => {
 
 it("POST /users/signup — crée un nouvel utilisateur", async () => {
   const res = await request(app).post("/users/signup").send({
-    email: faker.internet.email(),
-    username: faker.internet.username(),
+    email: "nouveau@exemple.test",
+    username: "nouveau-compte",
     password: "password123",
   });
 

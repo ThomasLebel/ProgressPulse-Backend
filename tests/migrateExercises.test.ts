@@ -196,7 +196,7 @@ it('n’écrase pas une modification faite pendant la migration', async () => {
   failWith = () => undefined;
   const update = Exercise.updateOne.bind(Exercise);
   const spy = jest.spyOn(Exercise, 'updateOne').mockImplementationOnce(((
-    filter: { _id: unknown },
+    filter: { _id: string },
     change: object,
   ) =>
     update({ _id: filter._id }, { movement: 'pendant' }).then(() =>

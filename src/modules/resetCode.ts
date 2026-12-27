@@ -32,7 +32,7 @@ export async function findUserByResetCode(
       resetTokenAttempts: { $lt: MAX_ATTEMPTS },
     },
     { $inc: { resetTokenAttempts: 1 } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!user?.resetToken) return null;
 
