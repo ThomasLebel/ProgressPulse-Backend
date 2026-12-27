@@ -21,4 +21,5 @@ export interface IUser {
   resetToken?: string;
   resetTokenExpiresAt?: Date;
   resetTokenAttempts?: number;
+  isAdmin?: boolean;
 }

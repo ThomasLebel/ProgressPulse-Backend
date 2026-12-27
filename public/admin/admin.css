@@ -1,0 +1,290 @@
+:root {
+  color-scheme: dark;
+  --background: #0d0d36;
+  --card: #1c1c3a;
+  --field: #272d34;
+  --primary: #8bc34a;
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.65);
+  --border: rgba(255, 255, 255, 0.16);
+  --error: #ff8a80;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.4rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.muted,
+.hint {
+  color: var(--muted);
+}
+
+.hint {
+  min-height: 1.5em;
+  font-size: 0.875rem;
+}
+
+.error {
+  color: var(--error);
+}
+
+.error:empty {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Champs et boutons */
+
+input,
+select,
+textarea,
+button {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--field);
+}
+
+textarea {
+  resize: vertical;
+}
+
+label {
+  display: block;
+  margin: 14px 0 4px;
+  font-weight: 600;
+}
+
+button {
+  padding: 8px 16px;
+  background: transparent;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--primary);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--background);
+  font-weight: 700;
+}
+
+/* Connexion */
+
+.login {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 12vh 16px 32px;
+}
+
+.card {
+  margin-top: 20px;
+  padding: 10px 20px 20px;
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.login .error {
+  margin-top: 12px;
+}
+
+.login button {
+  width: 100%;
+  margin-top: 20px;
+}
+
+/* Liste */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px max(16px, calc((100% - 1100px) / 2));
+  background: var(--card);
+}
+
+.topbar .muted {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.content {
+  max-width: 1132px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.toolbar input {
+  flex: 1 1 240px;
+  width: auto;
+}
+
+.exercises {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exercise {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  border-color: transparent;
+  border-radius: 12px;
+  background: var(--card);
+  text-align: left;
+}
+
+.exercise img,
+#preview {
+  flex: none;
+  border-radius: 8px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.exercise-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.exercise-text span {
+  display: block;
+}
+
+.exercise-name {
+  font-weight: 700;
+}
+
+.exercise-movement {
+  color: var(--primary);
+  font-size: 0.875rem;
+}
+
+.exercise-movement.missing {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Formulaire */
+
+dialog {
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.image-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.image-field input {
+  flex: 1 1 200px;
+  width: auto;
+  min-width: 0;
+}
+
+#upload {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+progress {
+  flex: 1;
+  accent-color: var(--primary);
+}
+
+#editor-error {
+  margin-top: 14px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}

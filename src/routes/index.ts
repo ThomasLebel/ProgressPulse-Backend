@@ -1,9 +1,9 @@
-import express, { Request, Response, NextFunction } from 'express';
+import express, { Request, Response } from 'express';
 
 const router = express.Router();
 
-router.get('/', function (req: Request, res: Response, next: NextFunction) {
-  res.render('index', { title: 'Express' });
+router.get('/', (req: Request, res: Response) => {
+  res.json({ result: true });
 });
 
 export default router;

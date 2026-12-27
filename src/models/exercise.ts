@@ -8,6 +8,8 @@ const exerciseSchema = new Schema<IExerciseDocument>({
   muscleGroupe: String,
   description: String,
   image: String,
+  imageUrl: String,
+  movement: String,
 });
 
 export const Exercise = model<IExerciseDocument>('exercices', exerciseSchema);

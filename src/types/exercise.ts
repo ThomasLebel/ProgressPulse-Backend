@@ -3,4 +3,6 @@ export interface IExercise {
   muscleGroupe: string;
   description?: string;
   image?: string;
+  imageUrl?: string;
+  movement?: string;
 }

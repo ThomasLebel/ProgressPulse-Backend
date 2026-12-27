@@ -24,6 +24,8 @@ const userSchema = new Schema<IUserDocument>({
   resetToken: String,
   resetTokenExpiresAt: Date,
   resetTokenAttempts: { type: Number, default: 0 },
+  // Activé à la main en base. Aucune route ne doit permettre de le modifier.
+  isAdmin: { type: Boolean, default: false },
 });
 
 export const User = model<IUserDocument>('users', userSchema);

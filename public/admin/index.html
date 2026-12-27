@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Exercices · ProgressPulse</title>
+    <link rel="icon" href="/admin/placeholder.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/admin/admin.css" />
+    <script type="module" src="/admin/main.js"></script>
+  </head>
+  <body>
+    <main id="login-view" class="login" hidden>
+      <h1>ProgressPulse</h1>
+      <p class="muted">Gestion des exercices</p>
+      <!-- method="post" : sans JavaScript, le mot de passe ne finirait pas dans l'URL. -->
+      <form id="login-form" class="card" method="post">
+        <label for="login-email">Adresse email</label>
+        <input id="login-email" type="email" autocomplete="username" required />
+        <label for="login-password">Mot de passe</label>
+        <input id="login-password" type="password" autocomplete="current-password" required />
+        <p id="login-error" class="error" role="alert"></p>
+        <button id="login-submit" class="primary" type="submit">Se connecter</button>
+      </form>
+    </main>
+
+    <div id="app-view" hidden>
+      <header class="topbar">
+        <h1>Exercices</h1>
+        <span id="username" class="muted"></span>
+        <button id="logout" type="button">Déconnexion</button>
+      </header>
+      <main class="content">
+        <div class="toolbar">
+          <label class="visually-hidden" for="search">Rechercher un exercice</label>
+          <input id="search" type="search" placeholder="Nom, muscle ou groupe" autocomplete="off" />
+          <button id="create" class="primary" type="button">Ajouter un exercice</button>
+        </div>
+        <p id="status" class="muted" role="status"></p>
+        <button id="retry" type="button" hidden>Réessayer</button>
+        <ul id="exercises" class="exercises"></ul>
+      </main>
+    </div>
+
+    <dialog id="editor" aria-labelledby="editor-title">
+      <form id="editor-form" method="post" novalidate>
+        <h2 id="editor-title"></h2>
+
+        <label for="field-name">Nom</label>
+        <input id="field-name" type="text" maxlength="100" autocomplete="off" />
+
+        <label for="field-muscle">Muscle</label>
+        <select id="field-muscle">
+          <option value="">Choisir un muscle</option>
+        </select>
+
+        <label for="field-movement">Groupe</label>
+        <input
+          id="field-movement"
+          type="text"
+          maxlength="60"
+          list="movements"
+          autocomplete="off"
+          aria-describedby="movement-hint"
+        />
+        <datalist id="movements"></datalist>
+        <p id="movement-hint" class="hint"></p>
+
+        <label for="field-description">Description</label>
+        <textarea id="field-description" rows="5" maxlength="5000"></textarea>
+
+        <label for="field-file">Image (GIF ou WebP, 10 Mo maximum)</label>
+        <div class="image-field">
+          <img id="preview" alt="Aperçu de l'image" width="120" height="120" />
+          <input id="field-file" type="file" accept=".gif,.webp,image/gif,image/webp" />
+        </div>
+        <div id="upload" hidden>
+          <progress id="upload-progress" max="100" value="0" aria-label="Envoi de l'image"></progress>
+          <span id="upload-percent"></span>
+        </div>
+
+        <p id="editor-error" class="error" role="alert"></p>
+        <div class="actions">
+          <button id="editor-cancel" type="button">Annuler</button>
+          <button id="editor-submit" class="primary" type="submit">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

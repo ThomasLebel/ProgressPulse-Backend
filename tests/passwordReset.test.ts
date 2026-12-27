@@ -6,14 +6,13 @@ import * as db from './helpers/dbSetup';
 
 // Aucun mail n'est envoyé : on récupère le texte pour y lire le code.
 const mockSentTexts: string[] = [];
+let mockSendError: Error | null = null;
 jest.mock('nodemailer', () => ({
   createTransport: () => ({
-    sendMail: (
-      options: { text: string },
-      callback: (error: null, info: { response: string }) => void,
-    ) => {
+    sendMail: async (options: { text: string }) => {
+      if (mockSendError) throw mockSendError;
       mockSentTexts.push(options.text);
-      callback(null, { response: 'ok' });
+      return { response: 'ok' };
     },
   }),
 }));
@@ -77,4 +76,14 @@ it('refuse les valeurs manquantes ou qui ne sont pas du texte', async () => {
   expect((await post('forgotPassword', { email: anyValue })).body.result).toBe(false);
   expect((await post('verifyResetToken', { email: anyValue, token: 'x' })).body.result).toBe(false);
   expect((await post('verifyResetToken', { email })).body.result).toBe(false);
+});
+
+it('l’échec de l’envoi donne un texte, sans détail interne ni adresse dans les logs', async () => {
+  const logged = jest.spyOn(console, 'error').mockImplementation(() => {});
+  mockSendError = Object.assign(new Error(`550 ${email} rejected`), { code: 'EENVELOPE' });
+  const { body } = await post('forgotPassword', { email });
+  mockSendError = null;
+  expect(body).toEqual({ result: false, error: "L'email n'a pas pu être envoyé" });
+  expect(JSON.stringify(logged.mock.calls)).not.toContain(email);
+  logged.mockRestore();
 });
