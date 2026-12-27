@@ -1,16 +1,18 @@
+"use strict";
+
 const TOKEN_KEY = "adminToken";
 
 /** Session refusée par le serveur (401 ou 403). */
-export class AccessError extends Error {}
+class AccessError extends Error {}
 
 let onAccessLost = () => {};
 
-export function setAccessLostHandler(handler) {
+function setAccessLostHandler(handler) {
   onAccessLost = handler;
 }
 
-export const hasSession = () => sessionStorage.getItem(TOKEN_KEY) !== null;
-export const clearSession = () => sessionStorage.removeItem(TOKEN_KEY);
+const hasSession = () => sessionStorage.getItem(TOKEN_KEY) !== null;
+const clearSession = () => sessionStorage.removeItem(TOKEN_KEY);
 
 async function request(path, options = {}) {
   let response;
@@ -54,7 +56,7 @@ async function adminRequest(path, method = "GET", data, token = sessionStorage.g
 }
 
 /** Le token n'est gardé que si le compte est bien administrateur. */
-export async function signIn(email, password) {
+async function signIn(email, password) {
   const response = await request("/users/signin", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -71,15 +73,15 @@ export async function signIn(email, password) {
   return username;
 }
 
-export async function getUsername() {
+async function getUsername() {
   return (await adminRequest("/me")).username;
 }
 
-export async function getExercises() {
+async function getExercises() {
   return (await request("/exercises")).data;
 }
 
-export async function saveExercise(id, fields) {
+async function saveExercise(id, fields) {
   const body = id
     ? await adminRequest(`/exercises/${id}`, "PUT", fields)
     : await adminRequest("/exercises", "POST", fields);
@@ -87,7 +89,7 @@ export async function saveExercise(id, fields) {
 }
 
 /** Envoie le fichier directement à Cloudinary et retourne son URL. */
-export async function uploadImage(file, onProgress) {
+async function uploadImage(file, onProgress) {
   const { uploadUrl, fields } = await adminRequest("/upload-signature", "POST");
   const form = new FormData();
   Object.entries(fields).forEach(([key, value]) => form.append(key, value));

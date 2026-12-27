@@ -7,7 +7,12 @@
     <title>Exercices · ProgressPulse</title>
     <link rel="icon" href="/admin/placeholder.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/admin/admin.css" />
-    <script type="module" src="/admin/main.js"></script>
+    <!-- Scripts classiques, dans cet ordre : @vercel/node convertit en CommonJS les fichiers
+         qui contiennent import ou export, et la page ne marcherait plus en ligne. -->
+    <script defer src="/admin/utils.js"></script>
+    <script defer src="/admin/api.js"></script>
+    <script defer src="/admin/editor.js"></script>
+    <script defer src="/admin/main.js"></script>
   </head>
   <body>
     <main id="login-view" class="login" hidden>

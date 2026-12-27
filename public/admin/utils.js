@@ -1,9 +1,11 @@
-export const PLACEHOLDER = "/admin/placeholder.svg";
+"use strict";
 
-export const byId = (id) => document.getElementById(id);
+const PLACEHOLDER = "/admin/placeholder.svg";
+
+const byId = (id) => document.getElementById(id);
 
 /** « Épaules » devient « epaules ». */
-export function removeAccents(text) {
+function removeAccents(text) {
   return text
     .toLowerCase()
     .replace(/œ/g, "oe")
@@ -13,14 +15,14 @@ export function removeAccents(text) {
 }
 
 /** Aperçu de la normalisation du serveur (src/modules/movement.ts), qui reste la référence. */
-export function normalizeMovement(text) {
+function normalizeMovement(text) {
   return removeAccents(text)
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
 
 /** Affiche l'image, ou l'image de repli si l'URL manque ou ne répond pas. */
-export function showImage(img, url) {
+function showImage(img, url) {
   img.onerror = () => {
     img.onerror = null;
     img.src = PLACEHOLDER;

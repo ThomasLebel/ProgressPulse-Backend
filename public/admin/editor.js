@@ -1,5 +1,4 @@
-import { AccessError, saveExercise, uploadImage } from "./api.js";
-import { byId, normalizeMovement, showImage } from "./utils.js";
+"use strict";
 
 const MUSCLE_GROUPS = [
   "Abdominaux",
@@ -129,7 +128,7 @@ async function save() {
   }
 }
 
-export function openEditor(exerciseToEdit, exercises, handleSaved) {
+function openEditor(exerciseToEdit, exercises, handleSaved) {
   exercise = exerciseToEdit;
   onSaved = handleSaved;
   uploaded = null;
@@ -154,7 +153,7 @@ export function openEditor(exerciseToEdit, exercises, handleSaved) {
   dialog.scrollTop = 0;
 }
 
-export function closeEditor() {
+function closeEditor() {
   dialog.close();
 }
 

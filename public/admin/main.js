@@ -1,14 +1,4 @@
-import {
-  AccessError,
-  clearSession,
-  getExercises,
-  getUsername,
-  hasSession,
-  setAccessLostHandler,
-  signIn,
-} from "./api.js";
-import { closeEditor, openEditor } from "./editor.js";
-import { byId, removeAccents, showImage } from "./utils.js";
+"use strict";
 
 const searchInput = byId("search");
 const list = byId("exercises");
