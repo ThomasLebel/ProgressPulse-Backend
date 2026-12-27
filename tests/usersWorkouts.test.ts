@@ -63,14 +63,20 @@ it('POST /usersWorkouts/addWorkout — crée une séance, une seule fois par nom
 });
 
 it('DELETE /usersWorkouts/deleteWorkout/:id — supprime une séance', async () => {
-  const url = `/usersWorkouts/deleteWorkout/${workoutID}`;
-  expect((await request(app).delete(url)).body).toEqual({ result: true, deleted: 1 });
-  expect((await request(app).delete(url)).body).toEqual({ result: true, deleted: 0 });
+  const remove = () =>
+    request(app)
+      .delete(`/usersWorkouts/deleteWorkout/${workoutID}`)
+      .set('Authorization', `Bearer ${TOKEN}`);
+  expect((await remove()).body).toEqual({ result: true, deleted: 1 });
+  expect((await remove()).body).toEqual({ result: true, deleted: 0 });
 });
 
 it('DELETE /usersWorkouts/deleteExercise — retire un exercice, puis 404', async () => {
   const send = () =>
-    request(app).delete('/usersWorkouts/deleteExercise').send({ workoutID, exerciseID });
+    request(app)
+      .delete('/usersWorkouts/deleteExercise')
+      .set('Authorization', `Bearer ${TOKEN}`)
+      .send({ workoutID, exerciseID });
   expect((await send()).body).toEqual({ result: true });
   expect((await UserWorkout.findById(workoutID))!.exercises).toHaveLength(0);
   const again = await send();
@@ -81,6 +87,7 @@ it('DELETE /usersWorkouts/deleteExercise — retire un exercice, puis 404', asyn
 it('PUT /usersWorkouts/updateSets — remplace les séries et le repos', async () => {
   const { body } = await request(app)
     .put('/usersWorkouts/updateSets')
+    .set('Authorization', `Bearer ${TOKEN}`)
     .send({ workoutID, exerciseID, customSets: [{ weight: 50, reps: 12 }], rest: 45 });
   expect(body).toEqual({ result: true });
   const [exercise] = (await UserWorkout.findById(workoutID).lean())!.exercises;

@@ -1,9 +1,12 @@
 import request from 'supertest';
 import app from '../src/app';
 import { Exercise } from '../src/models/exercise';
+import { User } from '../src/models/user';
 import { UserWorkout } from '../src/models/userWorkout';
 import * as db from './helpers/dbSetup';
 
+const TOKEN = 'token-ajout';
+let userID: string;
 let workoutID: string;
 let presentID: string;
 let newID: string;
@@ -11,12 +14,16 @@ let newID: string;
 const add = (exercise: string, workout = workoutID) =>
   request(app)
     .post('/usersWorkouts/addExercise')
+    .set('Authorization', `Bearer ${TOKEN}`)
     .send({
       workoutID: workout,
       exerciseToAdd: { exercise, rest: 90, customSets: [{ weight: 40, reps: 10 }] },
     });
 
-beforeAll(() => db.connect());
+beforeAll(async () => {
+  await db.connect();
+  userID = (await User.create({ token: TOKEN, email: 'a@test.com', username: 'a' })).id;
+});
 afterAll(() => db.disconnect());
 
 beforeEach(async () => {
@@ -27,6 +34,7 @@ beforeEach(async () => {
   presentID = present!.id;
   newID = added!.id;
   const workout = await UserWorkout.create({
+    user_id: userID,
     name: 'Jambes',
     exercises: [{ exercise: presentID, rest: 60, customSets: [{ weight: 100, reps: 5 }] }],
   });

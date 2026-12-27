@@ -1,5 +1,6 @@
 import express, { Request, Response } from 'express';
 import { asyncHandler } from '../middlewares/errors';
+import { ownedBy, requireUser, requireUserIfReady } from '../middlewares/requireUser';
 import { User } from '../models/user';
 import { UserWorkout } from '../models/userWorkout';
 import { History } from '../models/history';
@@ -74,18 +75,23 @@ router.get(
 
 router.delete(
   '/deleteWorkout/:workoutID',
+  requireUserIfReady,
   asyncHandler(async (req: Request, res: Response) => {
-    const data = await UserWorkout.deleteOne({ _id: req.params.workoutID });
+    const data = await UserWorkout.deleteOne({
+      _id: req.params.workoutID,
+      ...ownedBy(res, 'user_id'),
+    });
     res.json({ result: true, deleted: data.deletedCount });
   }),
 );
 
 router.delete(
   '/deleteExercise',
+  requireUserIfReady,
   asyncHandler(async (req: Request, res: Response) => {
     const { workoutID, exerciseID } = req.body as { workoutID: string; exerciseID: string };
 
-    const workout = await UserWorkout.findOne({ _id: workoutID });
+    const workout = await UserWorkout.findOne({ _id: workoutID, ...ownedBy(res, 'user_id') });
     if (!workout) {
       res.status(404).json({ result: false, error: 'Séance non trouvée' });
       return;
@@ -105,6 +111,7 @@ router.delete(
 
 router.post(
   '/addExercise',
+  requireUserIfReady,
   asyncHandler(async (req: Request, res: Response) => {
     const { workoutID, exerciseToAdd } = req.body as {
       workoutID: string;
@@ -114,13 +121,14 @@ router.post(
       res.json({ result: false, error: 'Missing or empty fields' });
       return;
     }
+    const ownedWorkout = { _id: workoutID, ...ownedBy(res, 'user_id') };
     // Vérification et ajout en une seule opération : un nouvel essai, même simultané,
     // ne crée pas de doublon. $inc protège des sauvegardes faites sur une ancienne version.
     await UserWorkout.updateOne(
-      { _id: workoutID, 'exercises.exercise': { $ne: exerciseToAdd.exercise } },
+      { ...ownedWorkout, 'exercises.exercise': { $ne: exerciseToAdd.exercise } },
       { $push: { exercises: exerciseToAdd }, $inc: { __v: 1 } },
     );
-    const updatedWorkout = await UserWorkout.findOne({ _id: workoutID })
+    const updatedWorkout = await UserWorkout.findOne(ownedWorkout)
       .populate('exercises.exercise')
       .select('-user_id');
     if (!updatedWorkout) {
@@ -133,6 +141,7 @@ router.post(
 
 router.put(
   '/updateSets',
+  requireUserIfReady,
   asyncHandler(async (req: Request, res: Response) => {
     const { workoutID, exerciseID, customSets, rest } = req.body as {
       workoutID: string;
@@ -140,7 +149,7 @@ router.put(
       customSets: unknown[];
       rest: number;
     };
-    const workout = await UserWorkout.findById(workoutID);
+    const workout = await UserWorkout.findOne({ _id: workoutID, ...ownedBy(res, 'user_id') });
     if (!workout) {
       res.json({ result: false, error: 'Séance non trouvée' });
       return;
@@ -158,18 +167,21 @@ router.put(
 
 router.put(
   '/updateName',
+  requireUser,
   asyncHandler(async (req: Request, res: Response) => {
-    const { workoutID, newWorkoutName, newIcon, token } = req.body as {
+    const { workoutID, newWorkoutName, newIcon } = req.body as {
       workoutID: string;
       newWorkoutName: string;
       newIcon: string;
-      token: string;
     };
-    if (!workoutID || !newWorkoutName || !token) {
+    if (!workoutID || !newWorkoutName) {
       res.json({ result: false, error: 'Missing or empty fields' });
       return;
     }
-    const userWorkout = await UserWorkout.findById(workoutID);
+    const userWorkout = await UserWorkout.findOne({
+      _id: workoutID,
+      ...ownedBy(res, 'user_id'),
+    });
     if (!userWorkout) {
       res.json({ result: false, error: 'Workout not found' });
       return;
@@ -179,18 +191,10 @@ router.put(
       return;
     }
 
-    const user = await User.findOne({ token });
-    if (!user) {
-      res.json({ result: false, error: 'User not found' });
-      return;
-    }
-    const historyUser = await History.find({ user: user._id, workoutID });
-    if (historyUser.length > 0) {
-      await History.updateMany(
-        { user: user._id, workoutID },
-        { workoutName: newWorkoutName },
-      );
-    }
+    await History.updateMany(
+      { user: userWorkout.user_id, workoutID },
+      { workoutName: newWorkoutName },
+    );
     userWorkout.name = newWorkoutName;
     userWorkout.image = newIcon;
     await userWorkout.save();

@@ -62,6 +62,10 @@ it('répond 503 sans la base, partage la tentative et se répare seul', async ()
   repaired.forEach(({ body }) => expect(body).toEqual({ result: true, data: [] }));
   expect(connect).toHaveBeenCalledTimes(2);
 
+  // L'adresse du client vient de Vercel : le compteur de connexion doit la distinguer.
+  const { default: app } = await import('../src/app');
+  expect(app.enabled('trust proxy')).toBe(true);
+
   // Coupure après une connexion réussie : le même client se reconnecte.
   await cutRelay();
   while (mongoose.connection.readyState === mongoose.ConnectionStates.connected) {

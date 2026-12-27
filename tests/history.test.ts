@@ -99,7 +99,9 @@ it("GET /histories/:userToken — retourne l'historique de l'utilisateur", async
 });
 
 it("DELETE /histories/:historyID — supprime une entrée d'historique", async () => {
-  const res = await request(app).delete(`/histories/${createdHistoryId}`);
+  const res = await request(app)
+    .delete(`/histories/${createdHistoryId}`)
+    .set('Authorization', `Bearer ${USER_TOKEN}`);
 
   expect(res.statusCode).toBe(200);
   expect(res.body.result).toBe(true);

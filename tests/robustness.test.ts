@@ -90,7 +90,11 @@ const HOSTILE = ROUTES.flatMap(([method, url, body = {}]) =>
 );
 
 const send = (method: Method, url: string, body: object | null = null) =>
-  request(app)[method](url).timeout(5000).send(body ?? undefined);
+  request(app)
+    [method](url)
+    .set('Authorization', `Bearer ${VICTIM}`)
+    .timeout(5000)
+    .send(body ?? undefined);
 
 /** Jest passe `done` à la place d'une valeur absente : chaque ligne doit donc être complète. */
 const rows = (routes: Route[]) =>

@@ -3,6 +3,7 @@ import express, { Request, Response } from 'express';
 import { asyncHandler } from '../middlewares/errors';
 import { checkBody } from '../modules/checkBody';
 import { createResetCode, findUserByResetCode } from '../modules/resetCode';
+import { forgetSigninAttempt, getSigninWait } from '../modules/signinLimit';
 import uid2 from 'uid2';
 import bcrypt from 'bcrypt';
 import { IUserDocument, User } from '../models/user';
@@ -56,11 +57,22 @@ router.post(
       return;
     }
     const { email, password } = req.body as { email: string; password: string };
+    const ip = req.ip ?? '';
+    const waitSeconds = await getSigninWait(ip, email);
+    if (waitSeconds > 0) {
+      const minutes = Math.ceil(waitSeconds / 60);
+      res
+        .status(429)
+        .set('Retry-After', String(waitSeconds))
+        .json({ result: false, error: `Trop d’essais. Réessaie dans ${minutes} min.` });
+      return;
+    }
     const user = await User.findOne({ email });
     if (!user || !bcrypt.compareSync(password, user.password)) {
       res.json({ result: false, error: 'User not found or wrong password' });
       return;
     }
+    await forgetSigninAttempt(ip, email);
     res.json({ result: true, userInfos: getUserInfos(user) });
   }),
 );
