@@ -1,5 +1,4 @@
 import 'dotenv/config';
-import './models/connection';
 
 import express from 'express';
 import path from 'path';

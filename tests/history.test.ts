@@ -1,42 +1,85 @@
+/// <reference types="jest" />
+import bcrypt from "bcrypt";
 import request from "supertest";
 import app from "../src/app";
+import { Exercise } from "../src/models/exercise";
+import { User } from "../src/models/user";
+import { UserWorkout } from "../src/models/userWorkout";
+import * as db from "./helpers/dbSetup";
 
-let workoutID = "";
+const USER_TOKEN = "HISTORYTEST0000111122223333444455";
 
-it("POST /histories/addWorkout", async () => {
-  const res = await request(app)
-    .post("/histories/addWorkout")
-    .send({
-      date: "2024-12-13T10:44:13.532Z",
-      note: 1,
-      performances: [
-        {
-          exercise: "6756b253f510263134c1e580",
-          sets: [{ weight: 10, reps: 10, rest: 90 }],
-        },
-      ],
-      ressenti: "Super Séance",
-      user: "zP0--hxlrJ6fRDZETiAF30Cwlaa9m57f",
-      workout: "675b0f1461d286899d6ed39c",
-    });
-  workoutID = res.body.workoutAdded._id;
-  expect(res.statusCode).toBe(200);
-  expect(res.body.result).toBe(true);
-  expect(res.body.workoutAdded).toEqual({
-    _id: expect.any(String),
-    date: "2024-12-13T10:44:13.532Z",
-    note: 1,
-    performances: expect.any(Array),
-    ressenti: "Super Séance",
-    workoutName: expect.any(String),
-    workoutID: expect.any(String),
+let userWorkoutId: string;
+let createdHistoryId: string;
+
+beforeAll(async () => {
+  await db.connect();
+
+  const exercise = await Exercise.create({
+    name: "Squat",
+    muscleGroupe: "Quadriceps",
+    description: "Exercice de base pour les jambes",
+    image: "squat.png",
   });
+
+  const user = await User.create({
+    token: USER_TOKEN,
+    email: "history@test.com",
+    username: "historyuser",
+    password: bcrypt.hashSync("123", 10),
+    sound: "Alarm",
+    weight: [],
+  });
+
+  const userWorkout = await UserWorkout.create({
+    user_id: user._id,
+    name: "Ma séance jambes",
+    image: "legs.png",
+    exercises: [
+      {
+        exercise: exercise._id,
+        rest: 90,
+        customSets: [{ weight: 80, reps: 8 }],
+      },
+    ],
+  });
+
+  userWorkoutId = (userWorkout._id as { toString(): string }).toString();
 });
 
-it("GET /histories/:userToken", async () => {
-  const res = await request(app).get(
-    "/histories/zP0--hxlrJ6fRDZETiAF30Cwlaa9m57f",
+afterAll(async () => {
+  await db.disconnect();
+});
+
+it("POST /histories/addWorkout — ajoute une séance à l'historique", async () => {
+  const res = await request(app).post("/histories/addWorkout").send({
+    date: "2024-12-13T10:44:13.532Z",
+    note: 4,
+    performances: [],
+    ressenti: "Super Séance",
+    user: USER_TOKEN,
+    workout: userWorkoutId,
+  });
+
+  expect(res.statusCode).toBe(200);
+  expect(res.body.result).toBe(true);
+  expect(res.body.workoutAdded).toEqual(
+    expect.objectContaining({
+      _id: expect.any(String),
+      date: "2024-12-13T10:44:13.532Z",
+      note: 4,
+      performances: expect.any(Array),
+      ressenti: "Super Séance",
+      workoutName: "Ma séance jambes",
+      workoutID: userWorkoutId,
+    }),
   );
+
+  createdHistoryId = res.body.workoutAdded._id;
+});
+
+it("GET /histories/:userToken — retourne l'historique de l'utilisateur", async () => {
+  const res = await request(app).get(`/histories/${USER_TOKEN}`);
 
   expect(res.statusCode).toBe(200);
   expect(res.body.result).toBe(true);
@@ -55,8 +98,9 @@ it("GET /histories/:userToken", async () => {
   );
 });
 
-it("DELETE /histories/deleteWorkout/:historyID", async () => {
-  const res = await request(app).delete(`/histories/${workoutID}`);
+it("DELETE /histories/:historyID — supprime une entrée d'historique", async () => {
+  const res = await request(app).delete(`/histories/${createdHistoryId}`);
+
   expect(res.statusCode).toBe(200);
   expect(res.body.result).toBe(true);
   expect(res.body.deletedCount).toBe(1);

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import app from '../app';
+import { connectDB } from '../models/connection';
 import debug from 'debug';
 import http from 'http';
 
@@ -43,6 +44,7 @@ function onListening(): void {
   log('Listening on ' + bind);
 }
 
+connectDB();
 server.listen(port);
 server.on('error', onError);
 server.on('listening', onListening);
