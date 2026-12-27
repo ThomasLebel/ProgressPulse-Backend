@@ -22,6 +22,8 @@ const userSchema = new Schema<IUserDocument>({
   sound: { type: String, default: 'Alarm' },
   weight: { type: [weightSchema], default: [] },
   resetToken: String,
+  resetTokenExpiresAt: Date,
+  resetTokenAttempts: { type: Number, default: 0 },
 });
 
 export const User = model<IUserDocument>('users', userSchema);

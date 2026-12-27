@@ -1,9 +1,10 @@
+/// <reference path="../types/uid2.d.ts" />
 import express, { Request, Response } from 'express';
 import { checkBody } from '../modules/checkBody';
+import { createResetCode, findUserByResetCode } from '../modules/resetCode';
 import uid2 from 'uid2';
 import bcrypt from 'bcrypt';
 import { User } from '../models/user';
-import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 
 const router = express.Router();
@@ -267,80 +268,72 @@ router.post('/weightTarget', async (req: Request, res: Response) => {
   });
 });
 
-// Route pour demander un changement de mot de passe et envoyer un mail avec un token
-router.post('/forgotPassword', (req: Request, res: Response) => {
-  const { email } = req.body as { email: string };
-  User.find({ email }).then((user) => {
-    if (user.length === 0) {
-      res.json({ result: false, error: 'User not found with this email' });
-    } else {
-      const token = crypto.randomBytes(2).toString('hex');
-      const hash = bcrypt.hashSync(token, 10);
-      user[0].resetToken = hash;
-      user[0].save().then(() => {
-        const transporter = nodemailer.createTransport({
-          service: 'gmail',
-          auth: {
-            user: process.env.GMAIL_MAIL,
-            pass: process.env.GMAIL_PASSWORD,
-          },
-        });
-        const mailOptions = {
-          from: 'progress.pulse.app@gmail.com',
-          to: email,
-          subject: 'Reinitialisation du mot de passe',
-          text: `Votre code pour réinitialiser le mot de passe : ${token}`,
-        };
-        transporter.sendMail(mailOptions, (error, info) => {
-          if (error) {
-            console.log(error);
-            res.json({ result: false, error });
-          } else {
-            console.log(`Email sent: ${info.response}`);
-            res.json({ result: true, message: 'Token envoyé' });
-          }
-        });
-      });
-    }
-  });
-});
+// Route pour demander un changement de mot de passe et envoyer un mail avec un code
+router.post('/forgotPassword', async (req: Request, res: Response) => {
+  const { email } = req.body as { email: unknown };
+  const user = typeof email === 'string' ? await User.findOne({ email }) : null;
+  if (!user) {
+    res.json({ result: false, error: 'User not found with this email' });
+    return;
+  }
 
-// Route pour vérifier le token de l'utilisateur
-router.post('/verifyResetToken', (req: Request, res: Response) => {
-  const { email, token } = req.body as { email: string; token: string };
-  User.findOne({ email }).then((user) => {
-    if (!user) {
-      res.json({ result: false, error: 'User not found' });
-    } else {
-      if (bcrypt.compareSync(token, user.resetToken as string)) {
-        res.json({ result: true, data: 'Le token est ok' });
-      } else {
-        res.json({ result: false, data: 'Le token est pas ok' });
-      }
-    }
+  const code = await createResetCode(user);
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: process.env.GMAIL_MAIL,
+      pass: process.env.GMAIL_PASSWORD,
+    },
   });
-});
-
-// Route pour vérifier le token de l'utilisateur et changer le mot de passe
-router.post('/changeForgottenPassword', (req: Request, res: Response) => {
-  const { email, token, newPassword } = req.body as {
-    email: string;
-    token: string;
-    newPassword: string;
+  const mailOptions = {
+    from: 'progress.pulse.app@gmail.com',
+    to: user.email,
+    subject: 'Reinitialisation du mot de passe',
+    text: `Votre code pour réinitialiser le mot de passe : ${code}\nIl est valable 15 minutes.`,
   };
-  User.findOne({ email }).then((user) => {
-    if (!user) {
-      res.json({ result: false, error: 'User not found' });
+  transporter.sendMail(mailOptions, (error, info) => {
+    if (error) {
+      console.log(error);
+      res.json({ result: false, error });
     } else {
-      if (bcrypt.compareSync(token, user.resetToken as string)) {
-        user.password = bcrypt.hashSync(newPassword, 10);
-        user.resetToken = '';
-        user.save().then(() => res.json({ result: true, message: 'Mot de passe modifié' }));
-      } else {
-        res.json({ result: false, data: 'Le token est pas ok' });
-      }
+      console.log(`Email sent: ${info.response}`);
+      res.json({ result: true, message: 'Token envoyé' });
     }
   });
+});
+
+// Route pour vérifier le code reçu par mail
+router.post('/verifyResetToken', async (req: Request, res: Response) => {
+  const { email, token } = req.body as { email: unknown; token: unknown };
+  const user = await findUserByResetCode(email, token);
+  if (user) {
+    res.json({ result: true, data: 'Le token est ok' });
+  } else {
+    res.json({ result: false, data: 'Le token est pas ok' });
+  }
+});
+
+// Route pour vérifier le code et changer le mot de passe
+router.post('/changeForgottenPassword', async (req: Request, res: Response) => {
+  const { email, token, newPassword } = req.body as {
+    email: unknown;
+    token: unknown;
+    newPassword: unknown;
+  };
+  if (typeof newPassword !== 'string' || !newPassword) {
+    res.json({ result: false, error: 'Missing or empty fields' });
+    return;
+  }
+  const user = await findUserByResetCode(email, token);
+  if (!user) {
+    res.json({ result: false, data: 'Le token est pas ok' });
+    return;
+  }
+  user.password = bcrypt.hashSync(newPassword, 10);
+  user.resetToken = '';
+  user.resetTokenExpiresAt = undefined;
+  await user.save();
+  res.json({ result: true, message: 'Mot de passe modifié' });
 });
 
 export default router;

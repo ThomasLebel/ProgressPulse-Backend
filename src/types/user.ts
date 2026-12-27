@@ -19,4 +19,6 @@ export interface IUser {
   sound: string;
   weight: IWeightEntry[];
   resetToken?: string;
+  resetTokenExpiresAt?: Date;
+  resetTokenAttempts?: number;
 }
