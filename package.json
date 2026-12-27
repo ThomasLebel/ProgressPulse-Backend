@@ -6,7 +6,10 @@
     "start": "node dist/bin/www.js",
     "dev": "ts-node src/bin/www.ts",
     "build": "tsc",
-    "test": "jest"
+    "test": "jest",
+    "dev:demo": "ts-node -P tsconfig.test.json scripts/demo/server.ts",
+    "migrate:exercises": "ts-node -P tsconfig.test.json scripts/migrate-exercises.ts",
+    "restore:exercises": "ts-node -P tsconfig.test.json scripts/restore-exercises.ts"
   },
   "config": {
     "mongodbMemoryServer": {

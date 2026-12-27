@@ -57,6 +57,9 @@ typings/
 # Yarn Integrity file
 .yarn-integrity
 
+# Sauvegardes de la base faites par le script de migration
+backups/
+
 # dotenv environment variables file
 .env
 
