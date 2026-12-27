@@ -38,7 +38,7 @@ export async function seedDemo(frontendDir: string, imageBaseUrl: string): Promi
       movement,
       description: `Description de démonstration pour « ${name} ».`,
       image: path.basename(gif, '.gif'),
-      imageUrl: `${imageBaseUrl}v1/${gif}`,
+      imageUrl: `${imageBaseUrl}v1/${gif.replace(/\.gif$/, '.webp')}`,
     })),
   );
   return entries.length;

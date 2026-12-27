@@ -1,5 +1,5 @@
 /**
- * Serveur de démonstration : base en mémoire, faux Cloudinary, GIF locaux du frontend.
+ * Serveur de démonstration : base en mémoire, faux Cloudinary, images de backups/webp.
  * Tout est perdu à l'arrêt. Aucune donnée réelle n'est lue ni modifiée.
  *
  *   npm run dev:demo -- [dossier du frontend]      (variable PORT facultative)
@@ -11,6 +11,7 @@ import mongoose from 'mongoose';
 import os from 'os';
 import path from 'path';
 import app from '../../src/app';
+import { BACKUP_DIR } from '../lib/cli';
 import { DEFAULT_FRONTEND_DIR } from '../lib/exerciseGroups';
 import { createFakeCloudinary, getImageBaseUrl } from './fakeCloudinary';
 import { seedDemo } from './seed';
@@ -45,7 +46,7 @@ function createDemoApp() {
     next();
   });
   demo.use('/demo-cloudinary', cloudinary.router);
-  demo.use('/demo-images/v1/assets', express.static(path.join(frontendDir, 'assets')));
+  demo.use('/demo-images/v1/assets', express.static(path.join(BACKUP_DIR, 'webp/assets')));
   demo.get('/demo-images/*', (req, res) => {
     const imagePath = req.path.replace('/demo-images/', '');
     const image = cloudinary.images.get(imagePath);
