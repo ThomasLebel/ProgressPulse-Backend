@@ -5,9 +5,17 @@ import { Exercise } from '../models/exercise';
 import { User } from '../models/user';
 import { UserWorkout } from '../models/userWorkout';
 import { History } from '../models/history';
-import { IUserWorkoutExercise } from '../types';
+import { isWeightStep } from '../modules/weightStep';
+import { ICustomSet, IUserWorkoutExercise } from '../types';
 
 const router = express.Router();
+
+function haveSameGoal(before: ICustomSet[], after: ICustomSet[] = []): boolean {
+  return (
+    before.length === after.length &&
+    before.every(({ weight, reps }, i) => weight === after[i].weight && reps === after[i].reps)
+  );
+}
 
 router.post(
   '/addWorkout',
@@ -193,11 +201,12 @@ router.put(
   '/updateSets',
   requireUser,
   asyncHandler(async (req: Request, res: Response) => {
-    const { workoutID, exerciseID, customSets, rest } = req.body as {
+    const { workoutID, exerciseID, customSets, rest, weightStep } = req.body as {
       workoutID: string;
       exerciseID: string;
       customSets: unknown[];
       rest: number;
+      weightStep?: unknown;
     };
     const workout = await UserWorkout.findOne({ _id: workoutID, ...ownedBy(res, 'user_id') });
     if (!workout) {
@@ -206,8 +215,13 @@ router.put(
     }
     for (const exercise of workout.exercises) {
       if (exercise.exercise.toString() === exerciseID) {
+        const previousSets = exercise.customSets.map(({ weight, reps }) => ({ weight, reps }));
         exercise.customSets = customSets as any;
         exercise.rest = rest;
+        // Absent dans les anciennes versions de l'app : la valeur enregistrée est gardée.
+        if (isWeightStep(weightStep)) exercise.weightStep = weightStep;
+        // Les échecs comptent pour un objectif : un nouvel objectif repart de zéro.
+        if (!haveSameGoal(previousSets, exercise.customSets)) exercise.missedCount = 0;
       }
     }
     await workout.save();

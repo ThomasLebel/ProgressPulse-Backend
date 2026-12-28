@@ -76,7 +76,7 @@
 |`DELETE`|`/usersWorkouts/deleteWorkout/:workoutID`|Supprime une séance|
 |`DELETE`|`/usersWorkouts/deleteExercise`|Supprime un exercice dans une séance|
 |`POST`|`/usersWorkouts/addExercise`|Ajoute un exercice dans une séance|
-|`PUT`|`/usersWorkouts/updateSets`|Modifie les objectifs d’un exercice|
+|`PUT`|`/usersWorkouts/updateSets`|Modifie les objectifs d’un exercice, et son pas de charge|
 |`PUT`|`/usersWorkouts/updateName`|Change le nom d’une séance|
 
 ### 📊 Routes Histories

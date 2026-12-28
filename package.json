@@ -9,6 +9,7 @@
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "dev:demo": "ts-node -P tsconfig.test.json scripts/demo/server.ts",
     "migrate:exercises": "ts-node -P tsconfig.test.json scripts/migrate-exercises.ts",
+    "set:weight-steps": "ts-node -P tsconfig.test.json scripts/set-weight-steps.ts",
     "restore:exercises": "ts-node -P tsconfig.test.json scripts/restore-exercises.ts"
   },
   "config": {

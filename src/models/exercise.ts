@@ -10,6 +10,7 @@ const exerciseSchema = new Schema<IExerciseDocument>({
   image: String,
   imageUrl: String,
   movement: String,
+  weightStep: Number,
 });
 
 export const Exercise = model<IExerciseDocument>('exercices', exerciseSchema);

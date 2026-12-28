@@ -17,6 +17,8 @@ const userWorkoutSchema = new Schema<IUserWorkoutDocument>({
           reps: Number,
         },
       ],
+      weightStep: Number,
+      missedCount: Number,
     },
   ],
 });

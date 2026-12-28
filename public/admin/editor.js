@@ -20,6 +20,7 @@ const inputs = {
   name: byId("field-name"),
   muscleGroupe: byId("field-muscle"),
   movement: byId("field-movement"),
+  weightStep: byId("field-weight-step"),
   description: byId("field-description"),
 };
 
@@ -79,7 +80,7 @@ async function checkFile(file) {
 }
 
 // Un champ de saisie remplace toujours \r\n par \n.
-const cleanText = (text = "") => text.replace(/\r\n/g, "\n").trim();
+const cleanText = (value = "") => String(value).replace(/\r\n/g, "\n").trim();
 
 /** Seuls les champs modifiés sont envoyés, pour ne pas écraser le reste. */
 function getChangedFields() {

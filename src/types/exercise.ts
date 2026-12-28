@@ -5,4 +5,6 @@ export interface IExercise {
   image?: string;
   imageUrl?: string;
   movement?: string;
+  /** Augmentation de charge conseillée entre deux paliers, en kg. */
+  weightStep?: number;
 }

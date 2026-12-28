@@ -71,6 +71,19 @@
         <datalist id="movements"></datalist>
         <p id="movement-hint" class="hint"></p>
 
+        <label for="field-weight-step">Pas de charge, en kg</label>
+        <input
+          id="field-weight-step"
+          type="text"
+          inputmode="decimal"
+          maxlength="6"
+          autocomplete="off"
+          aria-describedby="weight-step-hint"
+        />
+        <p id="weight-step-hint" class="hint">
+          Augmentation proposée après le dernier palier de répétitions. Vide : 2,5 kg.
+        </p>
+
         <label for="field-description">Description</label>
         <textarea id="field-description" rows="5" maxlength="5000"></textarea>
 

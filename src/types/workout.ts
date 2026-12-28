@@ -27,6 +27,10 @@ export interface IUserWorkoutExercise {
   exercise: mongoose.Types.ObjectId;
   rest?: number;
   customSets: ICustomSet[];
+  /** Pas de charge choisi par l'utilisateur, en kg. Absent : celui de l'exercice. */
+  weightStep?: number;
+  /** Séances de suite loin de l'objectif actuel. */
+  missedCount?: number;
 }
 
 export interface IUserWorkout {
